@@ -1,0 +1,917 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Love Fun Game 💖</title>
+  <style>
+    :root{
+      --bg1:#0b1026;
+      --bg2:#2b0b5a;
+      --pink:#ff4fd8;
+      --hot:#ff2e63;
+      --purple:#8b5cf6;
+      --aqua:#22d3ee;
+      --lime:#a3ff12;
+      --text:#f7f7ff;
+      --glass: rgba(255,255,255,.10);
+      --glass2: rgba(255,255,255,.06);
+      --shadow: 0 18px 50px rgba(0,0,0,.45);
+    }
+
+    *{ box-sizing:border-box; }
+
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--text);
+      min-height:100vh;
+      overflow-x:hidden;
+      background:
+        radial-gradient(900px 450px at 15% 10%, rgba(255,79,216,.35), transparent 60%),
+        radial-gradient(800px 420px at 85% 20%, rgba(34,211,238,.25), transparent 55%),
+        radial-gradient(900px 500px at 55% 95%, rgba(139,92,246,.32), transparent 60%),
+        linear-gradient(160deg, var(--bg1), var(--bg2));
+    }
+
+    /* Floating hearts background */
+    #heartsLayer{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      z-index:0;
+      overflow:hidden;
+    }
+    .bgHeart{
+      position:absolute;
+      width:22px;
+      height:22px;
+      filter: drop-shadow(0 10px 18px rgba(0,0,0,.35));
+      opacity:.95;
+      animation: rise var(--dur) linear infinite;
+      transform: translateY(110vh) scale(var(--scale));
+      will-change: transform;
+    }
+    .bgHeart svg{ width:100%; height:100%; }
+    @keyframes rise{
+      0%{ transform: translateY(110vh) translateX(0) scale(var(--scale)); }
+      100%{ transform: translateY(-140vh) translateX(var(--drift)) scale(var(--scale)); }
+    }
+
+    .wrap{
+      position:relative;
+      z-index:1;
+      max-width:1000px;
+      margin:0 auto;
+      padding:28px 18px 40px;
+    }
+
+    header{
+      display:flex;
+      gap:16px;
+      align-items:flex-start;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      margin-bottom:18px;
+    }
+
+    .title{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      min-width:280px;
+    }
+
+    .title h1{
+      margin:0;
+      font-size: clamp(28px, 4vw, 46px);
+      line-height:1.03;
+      letter-spacing:-.02em;
+      text-shadow: 0 10px 30px rgba(0,0,0,.35);
+    }
+
+    .subtitle{
+      margin:0;
+      color: rgba(255,255,255,.88);
+      font-size: clamp(14px, 2vw, 16px);
+    }
+
+    .badgeRow{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+      align-items:center;
+    }
+
+    .pill{
+      background: linear-gradient(180deg, var(--glass), var(--glass2));
+      border: 1px solid rgba(255,255,255,.16);
+      padding:10px 12px;
+      border-radius:999px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      display:flex;
+      gap:10px;
+      align-items:center;
+      font-weight:700;
+      letter-spacing:.01em;
+      user-select:none;
+      min-width: 140px;
+      justify-content:center;
+    }
+    .pill span{
+      font-weight:800;
+      color: white;
+    }
+    .dot{
+      width:10px;
+      height:10px;
+      border-radius:50%;
+      background: var(--pink);
+      box-shadow:0 0 0 6px rgba(255,79,216,.18);
+    }
+    .dot.aqua{ background: var(--aqua); box-shadow:0 0 0 6px rgba(34,211,238,.18); }
+    .dot.lime{ background: var(--lime); box-shadow:0 0 0 6px rgba(163,255,18,.16); }
+
+    main{
+      display:grid;
+      grid-template-columns: 1.3fr .7fr;
+      gap:16px;
+      align-items:start;
+    }
+
+    @media (max-width: 860px){
+      main{ grid-template-columns: 1fr; }
+      .badgeRow{ justify-content:flex-start; }
+    }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.06));
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius:18px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+      overflow:hidden;
+    }
+
+    .gameCard{
+      padding:16px;
+    }
+
+    .topRow{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      margin-bottom:12px;
+    }
+
+    .hint{
+      color: rgba(255,255,255,.86);
+      font-weight:600;
+      display:flex;
+      gap:10px;
+      align-items:center;
+    }
+
+    .kbd{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono","Courier New", monospace;
+      font-size:12px;
+      padding:6px 10px;
+      border-radius:10px;
+      background: rgba(0,0,0,.22);
+      border:1px solid rgba(255,255,255,.16);
+      color: rgba(255,255,255,.92);
+    }
+
+    .controls{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:flex-end;
+    }
+
+    button{
+      appearance:none;
+      border:none;
+      cursor:pointer;
+      font-weight:800;
+      color:white;
+      border-radius:14px;
+      padding:10px 14px;
+      background: linear-gradient(90deg, var(--hot), var(--pink));
+      box-shadow: 0 14px 30px rgba(255,46,99,.25);
+      transition: transform .12s ease, filter .12s ease;
+      user-select:none;
+    }
+    button:active{ transform: translateY(1px) scale(.99); }
+    button.secondary{
+      background: linear-gradient(90deg, rgba(255,255,255,.16), rgba(255,255,255,.06));
+      border: 1px solid rgba(255,255,255,.16);
+      box-shadow:none;
+      font-weight:800;
+    }
+
+    /* Game area */
+    .arena{
+      position:relative;
+      border-radius:16px;
+      overflow:hidden;
+      background:
+        radial-gradient(700px 220px at 50% 0%, rgba(255,79,216,.18), transparent 60%),
+        radial-gradient(500px 260px at 0% 70%, rgba(34,211,238,.15), transparent 55%),
+        radial-gradient(500px 260px at 100% 70%, rgba(139,92,246,.15), transparent 55%),
+        rgba(0,0,0,.22);
+      border: 1px dashed rgba(255,255,255,.20);
+      height: 430px;
+    }
+
+    .sparkleGrid{
+      position:absolute;
+      inset:0;
+      background-image:
+        radial-gradient(circle at 1px 1px, rgba(255,255,255,.18) 1px, transparent 1px);
+      background-size: 22px 22px;
+      opacity:.28;
+      mask-image: radial-gradient(closest-side at 50% 40%, rgba(0,0,0,1), rgba(0,0,0,.3));
+      pointer-events:none;
+    }
+
+    .heartTarget{
+      position:absolute;
+      width:62px;
+      height:62px;
+      transform: translate(-50%, -50%) scale(.95);
+      cursor:pointer;
+      display:grid;
+      place-items:center;
+      filter: drop-shadow(0 14px 20px rgba(0,0,0,.35));
+      user-select:none;
+      animation: popIn .18s ease-out;
+    }
+    @keyframes popIn{
+      from{ transform: translate(-50%, -50%) scale(.65); opacity:.6; }
+      to{ transform: translate(-50%, -50%) scale(.95); opacity:1; }
+    }
+
+    .heartTarget svg{ width:100%; height:100%; }
+
+    .heartTarget.hit{
+      animation: hit .45s ease-out forwards;
+    }
+    @keyframes hit{
+      0%{ transform: translate(-50%, -50%) scale(.95); }
+      60%{ transform: translate(-50%, -50%) scale(1.25) rotate(6deg); }
+      100%{ transform: translate(-50%, -50%) scale(.2) rotate(-10deg); opacity:0; }
+    }
+
+    /* Floating score text */
+    .floatText{
+      position:absolute;
+      transform: translate(-50%, -50%);
+      font-weight:900;
+      letter-spacing:.01em;
+      pointer-events:none;
+      animation: floatUp .75s ease-out forwards;
+      text-shadow: 0 12px 28px rgba(0,0,0,.4);
+    }
+    @keyframes floatUp{
+      0%{ opacity:1; transform: translate(-50%, -50%) scale(1); }
+      100%{ opacity:0; transform: translate(-50%, -85%) scale(1.1); }
+    }
+
+    /* Right panel */
+    .sideCard{
+      padding:16px;
+    }
+
+    .sideTitle{
+      margin:0 0 10px;
+      font-size:18px;
+      letter-spacing:-.01em;
+    }
+
+    .list{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      margin:0;
+      padding:0;
+      list-style:none;
+    }
+
+    .list li{
+      background: rgba(0,0,0,.20);
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius:14px;
+      padding:12px;
+      line-height:1.25;
+      color: rgba(255,255,255,.88);
+    }
+
+    .meterWrap{
+      margin-top:14px;
+      background: rgba(0,0,0,.20);
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius:14px;
+      padding:12px;
+    }
+
+    .meterTop{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      align-items:center;
+      margin-bottom:10px;
+      font-weight:800;
+      color: rgba(255,255,255,.92);
+    }
+
+    .bar{
+      height:12px;
+      border-radius:999px;
+      background: rgba(255,255,255,.10);
+      overflow:hidden;
+      border: 1px solid rgba(255,255,255,.14);
+    }
+    .fill{
+      height:100%;
+      width:50%;
+      background: linear-gradient(90deg, var(--aqua), var(--pink));
+      border-radius:999px;
+      transition: width .25s ease;
+    }
+
+    .quote{
+      margin-top:14px;
+      padding:12px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.14);
+      background: linear-gradient(180deg, rgba(255,79,216,.12), rgba(0,0,0,.20));
+      color: rgba(255,255,255,.90);
+      font-weight:700;
+      line-height:1.25;
+    }
+
+    .quote strong{ color:white; }
+
+    footer{
+      margin-top:14px;
+      color: rgba(255,255,255,.65);
+      font-size:12px;
+      text-align:center;
+    }
+
+    /* Modal */
+    .modal{
+      position:fixed;
+      inset:0;
+      z-index:50;
+      display:none;
+      place-items:center;
+      background: rgba(0,0,0,.55);
+      padding:18px;
+    }
+    .modal.show{ display:grid; }
+    .modalCard{
+      width:min(520px, 100%);
+      background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.06));
+      border:1px solid rgba(255,255,255,.18);
+      border-radius:18px;
+      box-shadow: 0 30px 90px rgba(0,0,0,.55);
+      backdrop-filter: blur(14px);
+      padding:16px;
+      position:relative;
+      overflow:hidden;
+    }
+    .modalCard:before{
+      content:"";
+      position:absolute;
+      inset:-2px;
+      background:
+        radial-gradient(380px 220px at 20% 10%, rgba(255,79,216,.35), transparent 60%),
+        radial-gradient(380px 220px at 80% 0%, rgba(34,211,238,.25), transparent 60%);
+      opacity:.6;
+      pointer-events:none;
+    }
+
+    .modalInner{ position:relative; z-index:1; }
+
+    .modalTop{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:10px;
+      margin-bottom:10px;
+    }
+    .modalTop h2{
+      margin:0;
+      font-size:22px;
+      letter-spacing:-.02em;
+    }
+    .xBtn{
+      border-radius:12px;
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.16);
+      padding:8px 10px;
+      font-weight:900;
+    }
+
+    .modalText{
+      margin:6px 0 14px;
+      color: rgba(255,255,255,.90);
+      font-weight:650;
+      line-height:1.35;
+    }
+
+    .modalActions{
+      display:flex;
+      gap:10px;
+      justify-content:flex-end;
+      flex-wrap:wrap;
+    }
+
+    .srOnly{
+      position:absolute;
+      width:1px;
+      height:1px;
+      padding:0;
+      margin:-1px;
+      overflow:hidden;
+      clip:rect(0,0,0,0);
+      white-space:nowrap;
+      border:0;
+    }
+  </style>
+</head>
+<body>
+  <div id="heartsLayer" aria-hidden="true"></div>
+
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <h1>Love Fun Game 💖</h1>
+        <p class="subtitle">Tap the hearts as fast as you can — every hit is a little “I choose you”.</p>
+      </div>
+      <div class="badgeRow">
+        <div class="pill"><span class="dot"></span> Score: <span id="score">0</span></div>
+        <div class="pill"><span class="dot aqua"></span> Time: <span id="time">30</span>s</div>
+        <div class="pill"><span class="dot lime"></span> Streak: <span id="streak">0</span></div>
+      </div>
+    </header>
+
+    <main>
+      <section class="card gameCard">
+        <div class="topRow">
+          <div class="hint">
+            <span class="kbd">Tip</span>
+            <span>Click/tap the <b>glowing hearts</b>. Misses drop your love meter.</span>
+          </div>
+          <div class="controls">
+            <button id="startBtn">Start 💘</button>
+            <button class="secondary" id="restartBtn" title="Reset">Restart</button>
+          </div>
+        </div>
+
+        <div class="arena" id="arena" role="application" aria-label="Love fun game arena">
+          <div class="sparkleGrid" aria-hidden="true"></div>
+          <span class="srOnly" id="ariaStatus" aria-live="polite"></span>
+        </div>
+
+        <footer>Made with love. Works with mouse or touch.</footer>
+      </section>
+
+      <aside class="card sideCard">
+        <h3 class="sideTitle">Love Meter & Messages</h3>
+        <ul class="list">
+          <li><b>30s round</b> • hearts spawn quickly • combos boost points</li>
+          <li><b>Perfect streak</b> • get a special message</li>
+          <li><b>After the round</b> • you’ll see a romantic summary</li>
+        </ul>
+
+        <div class="meterWrap">
+          <div class="meterTop">
+            <span>Love Meter</span>
+            <span id="meterLabel">100%</span>
+          </div>
+          <div class="bar" aria-hidden="true">
+            <div class="fill" id="meterFill"></div>
+          </div>
+        </div>
+
+        <div class="quote" id="quote">
+          <strong>For my love:</strong> stay close, because my heart always finds you.
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modalCard">
+      <div class="modalInner">
+        <div class="modalTop">
+          <h2 id="modalTitle">Your Love Summary</h2>
+          <button class="xBtn" id="closeModal" aria-label="Close">✕</button>
+        </div>
+        <div class="modalText" id="modalText"></div>
+        <div class="modalActions">
+          <button id="playAgainBtn">Play Again 💗</button>
+          <button class="secondary" id="copyBtn">Copy Message</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Config ---
+    const ROUND_SECONDS = 30;
+    const SPAWN_EVERY_MS = 520; // base spawn cadence
+    const ARENA_MARGIN = 40;    // keep targets away from edges
+
+    // --- Elements ---
+    const heartsLayer = document.getElementById('heartsLayer');
+    const arena = document.getElementById('arena');
+
+    const scoreEl = document.getElementById('score');
+    const timeEl = document.getElementById('time');
+    const streakEl = document.getElementById('streak');
+
+    const meterFill = document.getElementById('meterFill');
+    const meterLabel = document.getElementById('meterLabel');
+    const quoteEl = document.getElementById('quote');
+
+    const startBtn = document.getElementById('startBtn');
+    const restartBtn = document.getElementById('restartBtn');
+
+    const modal = document.getElementById('modal');
+    const modalText = document.getElementById('modalText');
+    const modalTitle = document.getElementById('modalTitle');
+    const closeModal = document.getElementById('closeModal');
+    const playAgainBtn = document.getElementById('playAgainBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const ariaStatus = document.getElementById('ariaStatus');
+
+    // --- State ---
+    let running = false;
+    let score = 0;
+    let streak = 0;
+    let loveMeter = 100; // 0..100
+    let timeLeft = ROUND_SECONDS;
+
+    let timerInterval = null;
+    let spawnInterval = null;
+
+    // current active hearts on screen
+    const targets = new Set();
+
+    const loveMessages = [
+      "You make my heart race — even when I’m calm.",
+      "Every tap is a reminder: you’re my favorite person.",
+      "If hearts could talk, they’d say: ‘I choose you.’",
+      "Your smile is the best reward. Always.",
+      "I’m proud of you… and also very, very into you 💘"
+    ];
+
+    function setQuote(text){ quoteEl.innerHTML = `<strong>For my love:</strong> ${escapeHtml(text)}`; }
+
+    function escapeHtml(s){
+      return String(s)
+        .replaceAll('&','&amp;')
+        .replaceAll('<','<')
+        .replaceAll('>','>')
+        .replaceAll('"','"')
+        .replaceAll("'",'&#039;');
+    }
+
+    function heartSVG(fillA, fillB){
+      // Pink gradient heart
+      return `
+      <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="${fillA}" />
+            <stop offset="1" stop-color="${fillB}" />
+          </linearGradient>
+        </defs>
+        <path fill="url(#g)" d="M32 56.6C21.3 49 10.7 40.5 7 30.7 3.9 22.5 6.1 14.8 12.6 10.7c6-3.8 13.7-2.7 19.4 2.9 5.7-5.6 13.4-6.7 19.4-2.9 6.5 4.1 8.7 11.8 5.6 20C53.3 40.5 42.7 49 32 56.6z"/>
+        <path fill="rgba(255,255,255,.35)" d="M20 19c2.8-3.6 7.2-4.8 11.3-3.7-6.1 1-9.3 6-10.4 11.2C19 24.4 18.2 21.9 20 19z"/>
+      </svg>`;
+    }
+
+    function randomChoice(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+
+    function clamp(n, min, max){ return Math.max(min, Math.min(max, n)); }
+
+    function updateHUD(){
+      scoreEl.textContent = score;
+      streakEl.textContent = streak;
+      timeEl.textContent = timeLeft;
+      const w = clamp(loveMeter, 0, 100);
+      meterFill.style.width = w + '%';
+      meterLabel.textContent = w + '%';
+
+      if(loveMeter <= 20){
+        setQuote("Oops… be gentle with my heart. Hit more hearts to restore love.");
+      } else if(streak >= 10){
+        setQuote("You’re on fire 🔥 I think I’m in love with your skills.");
+      }
+    }
+
+    // --- Background drifting hearts ---
+    function spawnBgHearts(){
+      const count = 14;
+      for(let i=0;i<count;i++){
+        const el = document.createElement('div');
+        el.className = 'bgHeart';
+
+        const left = Math.random()*100;
+        const scale = 0.65 + Math.random()*1.0;
+        const dur = 8 + Math.random()*8;
+        const drift = (Math.random()*2 - 1) * 120; // px
+
+        const colorA = Math.random() < 0.5 ? '#ff4fd8' : '#22d3ee';
+        const colorB = Math.random() < 0.5 ? '#ff2e63' : '#8b5cf6';
+
+        el.style.left = left + '%';
+        el.style.setProperty('--scale', scale);
+        el.style.setProperty('--dur', dur + 's');
+        el.style.setProperty('--drift', drift + 'px');
+
+        el.innerHTML = heartSVG(colorA, colorB);
+        heartsLayer.appendChild(el);
+      }
+    }
+
+    // --- Target heart logic ---
+    function createTarget(){
+      const rect = arena.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+
+      const x = ARENA_MARGIN + Math.random() * Math.max(0, (w - ARENA_MARGIN*2));
+      const y = ARENA_MARGIN + Math.random() * Math.max(0, (h - ARENA_MARGIN*2));
+
+      const size = 52 + Math.random() * 20;
+      const styleScale = size / 62;
+
+      const palette = [
+        ['#ff2e63', '#ff4fd8'],
+        ['#22d3ee', '#8b5cf6'],
+        ['#a3ff12', '#22d3ee'],
+        ['#ff4fd8', '#8b5cf6']
+      ];
+      const [a,b] = randomChoice(palette);
+
+      const target = document.createElement('div');
+      target.className = 'heartTarget';
+      target.style.left = x + 'px';
+      target.style.top = y + 'px';
+      target.style.width = size + 'px';
+      target.style.height = size + 'px';
+      target.style.transform = `translate(-50%, -50%) scale(${0.95 * styleScale})`;
+
+      target.innerHTML = heartSVG(a, b);
+
+      // Score: bigger hearts worth slightly more
+      const basePoints = Math.round(10 * styleScale);
+
+      const id = crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random();
+      target.dataset.points = String(basePoints);
+      target.dataset.id = id;
+
+      // Auto-expire after a short time
+      const ttl = 1800 + Math.random()*900; // ms
+      const expireAt = performance.now() + ttl;
+
+      let expired = false;
+      const expireTimer = setTimeout(() => {
+        expired = true;
+        targets.delete(target);
+        target.remove();
+        if(running){
+          streak = 0;
+          loveMeter = clamp(loveMeter - 9, 0, 100);
+          updateHUD();
+          ariaStatus.textContent = 'Miss';
+        }
+      }, ttl);
+
+      target.addEventListener('click', () => {
+        if(!running || expired) return;
+        expired = true;
+        clearTimeout(expireTimer);
+        targets.delete(target);
+
+        const pts = Number(target.dataset.points || 10);
+        score += pts + Math.min(12, Math.floor(streak/3));
+        streak += 1;
+        // Restore a bit of love
+        loveMeter = clamp(loveMeter + (streak % 5 === 0 ? 8 : 4), 0, 100);
+
+        // Animate hit
+        target.classList.add('hit');
+        target.style.pointerEvents = 'none';
+
+        // Floating text
+        const rectA = arena.getBoundingClientRect();
+        const cx = (x) + 0; // already relative to arena
+        const cy = (y) + 0;
+
+        const float = document.createElement('div');
+        float.className = 'floatText';
+        float.style.left = cx + 'px';
+        float.style.top = cy + 'px';
+        float.style.color = streak >= 10 ? '#a3ff12' : '#ffb4f0';
+        float.textContent = `+${pts}`;
+        arena.appendChild(float);
+        setTimeout(() => float.remove(), 800);
+
+        // Special messages
+        if(streak === 5){
+          setQuote("You hit 5 in a row… that’s dangerously cute.");
+        } else if(streak === 10){
+          setQuote("Streak of 10! You’re basically a love superhero 🔥");
+        } else if(streak === 15){
+          setQuote("15! I’m smiling so hard right now.");
+        }
+
+        updateHUD();
+        ariaStatus.textContent = 'Hit!';
+
+        setTimeout(() => target.remove(), 380);
+
+        // Optional spawn pressure: spawn slightly faster during streak
+        // (reduce spawn interval gradually)
+        if(spawnInterval && streak % 3 === 0){
+          const current = Number(spawnInterval._delayMs || SPAWN_EVERY_MS);
+          const next = clamp(current - 35, 300, SPAWN_EVERY_MS);
+          if(next !== current){
+            spawnInterval._delayMs = next;
+            restartSpawner(next);
+          }
+        }
+      });
+
+      arena.appendChild(target);
+      targets.add(target);
+
+      // If too many are on screen, remove the oldest
+      if(targets.size > 6){
+        const first = targets.values().next().value;
+        if(first) first.remove();
+        targets.delete(first);
+      }
+    }
+
+    function restartSpawner(delayMs){
+      if(!running) return;
+      if(spawnInterval) clearInterval(spawnInterval);
+      spawnInterval = setInterval(() => {
+        if(!running) return;
+        createTarget();
+      }, delayMs);
+      spawnInterval._delayMs = delayMs;
+    }
+
+    function clearTargets(){
+      for(const t of targets){
+        try{ t.remove(); }catch{}
+      }
+      targets.clear();
+    }
+
+    function startGame(){
+      running = true;
+      score = 0;
+      streak = 0;
+      loveMeter = 100;
+      timeLeft = ROUND_SECONDS;
+      updateHUD();
+
+      clearTargets();
+
+      modal.classList.remove('show');
+      const msg = randomChoice(loveMessages);
+      setQuote(msg);
+
+      ariaStatus.textContent = 'Game started';
+
+      // timer
+      if(timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if(!running) return;
+        timeLeft -= 1;
+        updateHUD();
+        if(timeLeft <= 0){
+          endGame();
+        }
+      }, 1000);
+
+      // spawner
+      restartSpawner(SPAWN_EVERY_MS);
+
+      // button states
+      startBtn.disabled = true;
+      startBtn.style.filter = 'grayscale(.35)';
+    }
+
+    function endGame(){
+      running = false;
+      if(timerInterval) clearInterval(timerInterval);
+      if(spawnInterval) clearInterval(spawnInterval);
+      timerInterval = null;
+      spawnInterval = null;
+
+      clearTargets();
+
+      // compute romantic summary
+      const lovePct = clamp(loveMeter, 0, 100);
+      let vibe = '';
+      if(score >= 180){ vibe = 'You’re unstoppable 💖'; }
+      else if(score >= 120){ vibe = 'So smooth, I felt it 💞'; }
+      else if(score >= 70){ vibe = 'Cute taps. Keep going 🫶'; }
+      else { vibe = 'Aww, we’ll train your love aim next time ✨'; }
+
+      const streakLine = streak >= 10
+        ? `Your streak hit ${streak} — that’s iconic.`
+        : `Your best streak was ${streak}. But don’t worry, hearts are patient.`;
+
+      const meterLine = lovePct >= 70
+        ? `Your Love Meter is ${lovePct}% — clearly mutual energy.`
+        : `Your Love Meter is ${lovePct}% — time for more cuddles.`;
+
+      modalTitle.textContent = 'Your Love Summary 💕';
+      modalText.textContent = `${vibe}\n\nScore: ${score}\n${streakLine}\n${meterLine}`;
+      modal.classList.add('show');
+
+      ariaStatus.textContent = 'Game ended';
+
+      startBtn.disabled = false;
+      startBtn.style.filter = '';
+    }
+
+    function resetUI(){
+      running = false;
+      score = 0;
+      streak = 0;
+      loveMeter = 100;
+      timeLeft = ROUND_SECONDS;
+      updateHUD();
+      clearTargets();
+      arena.querySelectorAll('.floatText').forEach(n => n.remove());
+
+      ariaStatus.textContent = '';
+    }
+
+    // --- Background hearts init ---
+    spawnBgHearts();
+    updateHUD();
+
+    // --- Events ---
+    startBtn.addEventListener('click', startGame);
+    restartBtn.addEventListener('click', () => {
+      resetUI();
+      startGame();
+    });
+
+    closeModal.addEventListener('click', () => modal.classList.remove('show'));
+    playAgainBtn.addEventListener('click', () => {
+      modal.classList.remove('show');
+      resetUI();
+      startGame();
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      const lovePct = clamp(loveMeter, 0, 100);
+      const text = `I played Love Fun Game for you 💖\nScore: ${score}\nStreak: ${streak}\nLove Meter: ${lovePct}%\n(Every tap = one little ‘I choose you’)`;
+      try{
+        await navigator.clipboard.writeText(text);
+        copyBtn.textContent = 'Copied ✓';
+        setTimeout(() => (copyBtn.textContent = 'Copy Message'), 1200);
+      }catch{
+        copyBtn.textContent = 'Copy failed';
+        setTimeout(() => (copyBtn.textContent = 'Copy Message'), 1200);
+      }
+    });
+
+    // Keyboard shortcuts
+    window.addEventListener('keydown', (e) => {
+      if(e.key === 'Enter'){
+        if(!running) startGame();
+      }
+      if(e.key === 'Escape'){
+        modal.classList.remove('show');
+      }
+      if(e.key.toLowerCase() === 'r'){
+        if(!running){ resetUI(); }
+      }
+    });
+
+    // Accessibility: click/tap arena doesn't do anything; game targets handle taps.
+  </script>
+</body>
+</html>
+
